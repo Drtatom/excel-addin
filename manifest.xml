@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:type="TaskPaneApp">
+  <Id>7a3f1c92-4b8e-4d61-9f2a-1c5d8e3b6a07</Id>
+  <Version>1.1.0.0</Version>
+  <ProviderName>Pipemole</ProviderName>
+  <DefaultLocale>es-AR</DefaultLocale>
+  <DisplayName DefaultValue="Excel Lab Add-in"/>
+  <Description DefaultValue="Add-in de prueba: escribe y colorea la celda seleccionada."/>
+  <IconUrl DefaultValue="https://drtatom.github.io/excel-addin/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://drtatom.github.io/excel-addin/assets/icon-80.png"/>
+  <SupportUrl DefaultValue="https://drtatom.github.io/excel-addin/index.html"/>
+  <AppDomains>
+    <AppDomain>https://drtatom.github.io</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Workbook"/>
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://drtatom.github.io/excel-addin/taskpane.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+</OfficeApp>
