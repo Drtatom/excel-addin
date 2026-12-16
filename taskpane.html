@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Excel Lab Add-in</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; padding: 16px; background:#fff; }
+    h1 { font-size: 17px; margin: 0 0 4px; }
+    p.sub { color:#666; font-size:12px; margin:0 0 16px; }
+    button { display:block; width:100%; padding:9px; margin-bottom:8px; font-size:13px;
+             border:1px solid #c8c8c8; border-radius:4px; background:#fafafa; cursor:pointer; }
+    button:hover { background:#f0f0f0; }
+    #status { font-size:12px; margin-top:14px; padding:8px; border-radius:4px;
+              background:#f3f3f3; min-height:18px; white-space:pre-wrap; }
+    .ok { background:#e6f4ea !important; }
+    .err { background:#fce8e6 !important; }
+  </style>
+</head>
+<body>
+  <h1>Excel Lab Add-in</h1>
+  <p class="sub" id="host">Cargando Office.js…</p>
+
+  <button id="write">Escribir "Hola desde el add-in"</button>
+  <button id="color">Colorear la celda</button>
+  <button id="read">Leer el valor</button>
+  <button id="rows">Contar filas con datos</button>
+
+  <div id="status">Esperando…</div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const setStatus = (msg, cls) => {
+      const el = $("status");
+      el.textContent = msg;
+      el.className = cls || "";
+    };
+
+    Office.onReady((info) => {
+      if (info.host === Office.HostType.Excel) {
+        $("host").textContent = "Conectado a Excel · " + (info.platform || "?");
+        setStatus("Listo. Seleccioná una celda y probá.", "ok");
+      } else {
+        $("host").textContent = "Host inesperado: " + info.host;
+        setStatus("Este add-in espera Excel.", "err");
+      }
+    });
+
+    async function withSheet(fn) {
+      try {
+        await Excel.run(async (ctx) => {
+          await fn(ctx, ctx.workbook.worksheets.getActiveWorksheet());
+          await ctx.sync();
+        });
+      } catch (e) {
+        setStatus("Error: " + e.message, "err");
+      }
+    }
+
+    $("write").onclick = () => withSheet(async (ctx, sheet) => {
+      const r = ctx.workbook.getSelectedRange();
+      r.load("address");
+      r.values = [["Hola desde el add-in"]];
+      await ctx.sync();
+      setStatus("Escrito en " + r.address + " a las " + new Date().toLocaleTimeString(), "ok");
+    });
+
+    $("color").onclick = () => withSheet(async (ctx, sheet) => {
+      const r = ctx.workbook.getSelectedRange();
+      r.load("address");
+      r.format.fill.color = "#C6EFCE";
+      r.format.font.color = "#006100";
+      await ctx.sync();
+      setStatus("Celda coloreada: " + r.address, "ok");
+    });
+
+    $("read").onclick = () => withSheet(async (ctx, sheet) => {
+      const r = ctx.workbook.getSelectedRange();
+      r.load("values,address");
+      await ctx.sync();
+      setStatus("Valor en " + r.address + ": " + JSON.stringify(r.values), "ok");
+    });
+
+    $("rows").onclick = () => withSheet(async (ctx, sheet) => {
+      const used = sheet.getUsedRange();
+      used.load("rowCount,columnCount,address");
+      await ctx.sync();
+      setStatus("Rango usado: " + used.address +
+                "\nFilas: " + used.rowCount + " · Columnas: " + used.columnCount, "ok");
+    });
+  </script>
+</body>
+</html>
